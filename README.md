@@ -1,8 +1,8 @@
-# Starbucks Clone - Full Stack Application
+# Coffee Store Website - Full Stack Application
 
-A complete full-stack Starbucks clone built with React.js frontend and Node.js/Express backend, featuring user authentication, menu management, cart system, and Stripe payment integration.
+A complete full-stack Coffee Store Website built with React.js frontend and Node.js/Express backend, featuring user authentication, menu management, cart system, and Stripe payment integration.
 
-![Starbucks Clone](client/public/images/app.png)
+![Coffee Store Website](client/public/images/app.png)
 
 ## 🚀 Features
 
@@ -55,13 +55,13 @@ Before running this application, make sure you have:
 ## 🚀 Quick Start
 
 ### 1. Clone the Repository
-\`\`\`bash
+```bash
 git clone <repository-url>
-cd starbucks-fullstack
-\`\`\`
+cd coffee-store-website
+```
 
 ### 2. Install Dependencies
-\`\`\`bash
+```bash
 # Install root dependencies
 npm install
 
@@ -72,40 +72,40 @@ npm install
 # Install server dependencies
 cd ../server
 npm install
-\`\`\`
+```
 
 ### 3. Environment Setup
-Create `.env` files in both client and server directories:
+Create `.env` files in both `client` and `server` directories:
 
-**Server (.env)**
-\`\`\`env
+**Server (`.env`)**
+```env
 NODE_ENV=development
 PORT=5000
-MONGODB_URI=mongodb://localhost:27017/starbucks
+MONGODB_URI=mongodb://localhost:27017/coffeestore
 JWT_SECRET=your-super-secret-jwt-key
 JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:3000
 STRIPE_SECRET_KEY=sk_test_your_stripe_secret_key
 STRIPE_WEBHOOK_SECRET=whsec_your_webhook_secret
-\`\`\`
+```
 
-**Client (.env)**
-\`\`\`env
+**Client (`.env`)**
+```env
 REACT_APP_STRIPE_PUBLISHABLE_KEY=pk_test_your_stripe_publishable_key
-\`\`\`
+```
 
 ### 4. Database Setup
-\`\`\`bash
+```bash
 # Start MongoDB (if running locally)
 mongod
 
 # Create admin user (run from server directory)
 cd server
 node scripts/createAdmin.js
-\`\`\`
+```
 
 ### 5. Run the Application
-\`\`\`bash
+```bash
 # Start backend (from server directory)
 cd server
 npm run dev
@@ -113,11 +113,11 @@ npm run dev
 # Start frontend (from client directory)
 cd client
 npm start
-\`\`\`
+```
 
 The application will be available at:
-- **Frontend**: http://localhost:3000
-- **Backend**: http://localhost:5000
+- **Frontend**: `http://localhost:3000`
+- **Backend**: `http://localhost:5000`
 
 ## 📚 Documentation
 
@@ -129,12 +129,12 @@ The application will be available at:
 ## 🔐 Default Admin Credentials
 
 After running the admin creation script:
-- **Email**: admin@starbucks.com
-- **Password**: admin123
+- **Email**: `admin@coffeestore.com`
+- **Password**: `admin123`
 
 ## 🧪 Testing
 
-\`\`\`bash
+```bash
 # Run frontend tests
 cd client
 npm test
@@ -142,7 +142,7 @@ npm test
 # Run backend tests
 cd server
 npm test
-\`\`\`
+```
 
 ## 📱 Mobile Support
 
@@ -186,4 +186,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📞 Support
 
-For support, email support@example.com or create an issue in the repository.
+For support, email `support@example.com` or create an issue in the repository.

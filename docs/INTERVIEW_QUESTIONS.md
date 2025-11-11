@@ -1,6 +1,6 @@
 # Technical Interview Questions
 
-Comprehensive list of interview questions related to the Starbucks Clone project, covering frontend, backend, database, and system design concepts.
+Comprehensive list of interview questions related to the Coffee Store Website project, covering frontend, backend, database, and system design concepts.
 
 ## Table of Contents
 1. [React & Frontend Questions](#react--frontend-questions)
@@ -17,7 +17,7 @@ Comprehensive list of interview questions related to the Starbucks Clone project
 
 ### Basic React Concepts
 
-**Q1: Explain the component structure of the Starbucks application.**
+**Q1: Explain the component structure of the Coffee Store application.**
 **Answer:**
 The application follows a hierarchical component structure:
 - `App.js` - Root component with routing and context providers
@@ -33,15 +33,15 @@ Each component is responsible for a specific feature and communicates through pr
 **Answer:**
 The application uses multiple state management approaches:
 - **React Context**: For global state (AuthContext, CartContext)
-- **Local State**: For component-specific data using useState
-- **Server State**: Managed through API calls with axios
-- **Persistent State**: Cart data stored in localStorage
+- **Local State**: For component-specific data using `useState`
+- **Server State**: Managed through API calls with `axios`
+- **Persistent State**: Cart data stored in `localStorage`
 
-\`\`\`javascript
+```javascript
 // Example: CartContext for global cart state
 const CartContext = createContext();
 export const useCart = () => useContext(CartContext);
-\`\`\`
+```
 
 **Q3: Explain the routing implementation in the application.**
 **Answer:**
@@ -51,7 +51,7 @@ Uses React Router v6 with:
 - **Protected Routes**: Custom component for authentication-required pages
 - **Dynamic Routes**: For order details (`/order/:id`)
 
-\`\`\`javascript
+```javascript
 <Routes>
   <Route path="/" element={<Home />} />
   <Route path="/shop" element={<Shop />} />
@@ -59,21 +59,21 @@ Uses React Router v6 with:
     <ProtectedRoute><Dashboard /></ProtectedRoute>
   } />
 </Routes>
-\`\`\`
+```
 
 ### Advanced React Concepts
 
 **Q4: How would you optimize the product listing for better performance?**
 **Answer:**
 Several optimization strategies:
-- **React.memo**: Prevent unnecessary re-renders of ProductCard components
+- **React.memo**: Prevent unnecessary re-renders of `ProductCard` components
 - **useMemo**: Cache expensive calculations (filtered products)
 - **useCallback**: Memoize event handlers
 - **Lazy Loading**: Load images only when visible
 - **Pagination**: Limit products per page
 - **Virtual Scrolling**: For large product lists
 
-\`\`\`javascript
+```javascript
 const ProductCard = React.memo(({ product, onAddToCart }) => {
   const handleAddToCart = useCallback(() => {
     onAddToCart(product);
@@ -86,7 +86,7 @@ const ProductCard = React.memo(({ product, onAddToCart }) => {
     </div>
   );
 });
-\`\`\`
+```
 
 **Q5: How do you handle form validation in the checkout process?**
 **Answer:**
@@ -96,7 +96,7 @@ Multi-layered validation approach:
 - **Server-side**: Backend validation for security
 - **User feedback**: Clear error messages and visual indicators
 
-\`\`\`javascript
+```javascript
 const useFormValidation = (initialState, validationRules) => {
   const [values, setValues] = useState(initialState);
   const [errors, setErrors] = useState({});
@@ -113,7 +113,7 @@ const useFormValidation = (initialState, validationRules) => {
   
   return { values, errors, validate, setValues };
 };
-\`\`\`
+```
 
 ## Node.js & Backend Questions
 
@@ -128,13 +128,13 @@ RESTful API following MVC pattern:
 - **Middleware**: Authentication, validation, error handling
 - **Services**: Reusable business logic
 
-\`\`\`javascript
+```javascript
 // Route structure
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/payments', paymentRoutes);
-\`\`\`
+```
 
 **Q7: How do you handle authentication and authorization?**
 **Answer:**
@@ -144,7 +144,7 @@ JWT-based authentication with role-based access:
 - **Role-based**: Different permissions for customers/admins
 - **Token Refresh**: Implement refresh token mechanism
 
-\`\`\`javascript
+```javascript
 const auth = (req, res, next) => {
   const token = req.header('Authorization')?.replace('Bearer ', '');
   
@@ -160,7 +160,7 @@ const auth = (req, res, next) => {
     res.status(401).json({ message: 'Invalid token' });
   }
 };
-\`\`\`
+```
 
 **Q8: How do you handle errors in the Express application?**
 **Answer:**
@@ -170,7 +170,7 @@ Centralized error handling approach:
 - **Async Error Wrapper**: Handle async route errors
 - **Logging**: Log errors for debugging
 
-\`\`\`javascript
+```javascript
 class AppError extends Error {
   constructor(message, statusCode) {
     super(message);
@@ -197,7 +197,7 @@ const errorHandler = (err, req, res, next) => {
     message: error.message || 'Server Error'
   });
 };
-\`\`\`
+```
 
 ### Database & Data Management
 
@@ -205,7 +205,7 @@ const errorHandler = (err, req, res, next) => {
 **Answer:**
 MongoDB schema with relationships:
 
-\`\`\`javascript
+```javascript
 // User Schema
 const userSchema = {
   name: String,
@@ -253,18 +253,18 @@ const orderSchema = {
   },
   createdAt: Date
 };
-\`\`\`
+```
 
 **Q10: How do you optimize database queries?**
 **Answer:**
 Multiple optimization strategies:
 - **Indexing**: Create indexes on frequently queried fields
-- **Population**: Efficient data fetching with populate
+- **Population**: Efficient data fetching with `populate`
 - **Aggregation**: Use MongoDB aggregation pipeline
 - **Pagination**: Limit query results
 - **Projection**: Select only needed fields
 
-\`\`\`javascript
+```javascript
 // Optimized product query with pagination and filtering
 const getProducts = async (req, res) => {
   const { page = 1, limit = 12, category, search, sort } = req.query;
@@ -302,7 +302,7 @@ const getProducts = async (req, res) => {
     }
   });
 };
-\`\`\`
+```
 
 ## Database Questions
 
@@ -323,7 +323,7 @@ For MongoDB migrations:
 - **Rollback Strategy**: Ability to reverse migrations
 - **Data Validation**: Ensure data integrity during migrations
 
-\`\`\`javascript
+```javascript
 // Example migration script
 const migration_001_add_featured_field = async () => {
   try {
@@ -337,14 +337,14 @@ const migration_001_add_featured_field = async () => {
     throw error;
   }
 };
-\`\`\`
+```
 
 ## Authentication & Security
 
 **Q13: What security measures have you implemented?**
 **Answer:**
 Multiple security layers:
-- **Password Hashing**: bcrypt with salt rounds
+- **Password Hashing**: `bcrypt` with salt rounds
 - **JWT Tokens**: Secure token-based authentication
 - **Rate Limiting**: Prevent brute force attacks
 - **CORS**: Control cross-origin requests
@@ -352,7 +352,7 @@ Multiple security layers:
 - **Input Validation**: Sanitize user inputs
 - **HTTPS**: Encrypted data transmission
 
-\`\`\`javascript
+```javascript
 // Security middleware setup
 app.use(helmet());
 app.use(rateLimit({
@@ -363,7 +363,7 @@ app.use(cors({
   origin: process.env.CLIENT_URL,
   credentials: true
 }));
-\`\`\`
+```
 
 **Q14: How do you prevent common security vulnerabilities?**
 **Answer:**
@@ -375,7 +375,7 @@ Protection against common attacks:
 - **Brute Force**: Rate limiting and account lockout
 - **Data Exposure**: Proper error handling without sensitive data
 
-\`\`\`javascript
+```javascript
 // Input sanitization middleware
 const sanitizeInput = (req, res, next) => {
   if (req.body) {
@@ -387,7 +387,7 @@ const sanitizeInput = (req, res, next) => {
   }
   next();
 };
-\`\`\`
+```
 
 ## Payment Integration
 
@@ -401,7 +401,7 @@ Secure payment flow with Stripe:
 5. **Webhook**: Handle payment status updates
 6. **Backend**: Create order after successful payment
 
-\`\`\`javascript
+```javascript
 // Payment intent creation
 const createPaymentIntent = async (req, res) => {
   const { amount } = req.body;
@@ -418,7 +418,7 @@ const createPaymentIntent = async (req, res) => {
     clientSecret: paymentIntent.client_secret
   });
 };
-\`\`\`
+```
 
 **Q16: How do you handle payment failures and refunds?**
 **Answer:**
@@ -429,7 +429,7 @@ Comprehensive payment error handling:
 - **Retry Logic**: Allow users to retry failed payments
 - **Audit Trail**: Log all payment events
 
-\`\`\`javascript
+```javascript
 // Webhook handler for payment events
 const handleWebhook = async (req, res) => {
   const sig = req.headers['stripe-signature'];
@@ -452,7 +452,7 @@ const handleWebhook = async (req, res) => {
   
   res.json({ received: true });
 };
-\`\`\`
+```
 
 ## System Design Questions
 
@@ -491,7 +491,7 @@ Real-time communication implementation:
 - **Room-based Updates**: Users join order-specific rooms
 - **Event-driven Architecture**: Order status changes trigger events
 
-\`\`\`javascript
+```javascript
 // Socket.io implementation
 const io = require('socket.io')(server);
 
@@ -506,7 +506,7 @@ const updateOrderStatus = async (orderId, status) => {
   await Order.findByIdAndUpdate(orderId, { status });
   io.to(`order-${orderId}`).emit('order-status-update', { orderId, status });
 };
-\`\`\`
+```
 
 **Q19: How would you implement a recommendation system?**
 **Answer:**
@@ -524,7 +524,7 @@ Multi-approach recommendation system:
 - Combine multiple algorithms
 - Machine learning models for better accuracy
 
-\`\`\`javascript
+```javascript
 // Simple recommendation algorithm
 const getRecommendations = async (userId) => {
   const user = await User.findById(userId).populate('orderHistory');
@@ -550,7 +550,7 @@ const getRecommendations = async (userId) => {
   
   return recommendations;
 };
-\`\`\`
+```
 
 ## DevOps & Deployment
 
@@ -573,7 +573,7 @@ Multi-environment deployment pipeline:
 - Auto-scaling based on metrics
 - Health checks and rollback capabilities
 
-\`\`\`yaml
+```yaml
 # GitHub Actions deployment pipeline
 name: Deploy to Production
 on:
@@ -598,7 +598,7 @@ jobs:
         run: |
           aws s3 sync ./build s3://production-bucket
           aws cloudfront create-invalidation --distribution-id $DISTRIBUTION_ID --paths "/*"
-\`\`\`
+```
 
 **Q21: How do you monitor the application in production?**
 **Answer:**
@@ -619,7 +619,7 @@ Comprehensive monitoring strategy:
 - Payment success rates
 - User engagement metrics
 
-\`\`\`javascript
+```javascript
 // Custom metrics collection
 const collectMetrics = (req, res, next) => {
   const start = Date.now();
@@ -643,7 +643,7 @@ const collectMetrics = (req, res, next) => {
   
   next();
 };
-\`\`\`
+```
 
 ## Performance & Optimization
 
@@ -671,7 +671,7 @@ Multi-layer optimization approach:
 - Connection pooling
 - Read replicas for scaling
 
-\`\`\`javascript
+```javascript
 // Caching implementation
 const cache = require('redis').createClient();
 
@@ -691,7 +691,7 @@ const getCachedProducts = async (cacheKey) => {
     return await Product.find().limit(20);
   }
 };
-\`\`\`
+```
 
 **Q23: How do you handle large file uploads?**
 **Answer:**
@@ -702,7 +702,7 @@ Efficient file upload strategy:
 - **Image Processing**: Resize and optimize images
 - **Progress Tracking**: Upload progress feedback
 
-\`\`\`javascript
+```javascript
 const multer = require('multer');
 const AWS = require('aws-sdk');
 
@@ -734,7 +734,7 @@ const uploadToS3 = async (file) => {
   const result = await s3.upload(params).promise();
   return result.Location;
 };
-\`\`\`
+```
 
 ## Scenario-Based Questions
 
@@ -748,7 +748,7 @@ const uploadToS3 = async (file) => {
 5. **System Health**: Check if order processing services are running
 
 **Resolution Approach:**
-\`\`\`javascript
+```javascript
 // Investigation query
 const investigateOrder = async (orderId) => {
   const order = await Order.findById(orderId)
@@ -791,7 +791,7 @@ const updateOrderStatus = async (orderId, newStatus, reason) => {
   // Notify user
   await sendOrderUpdateNotification(orderId, newStatus);
 };
-\`\`\`
+```
 
 **Q25: The application is experiencing slow response times during peak hours. How would you diagnose and fix this?**
 
@@ -802,7 +802,7 @@ const updateOrderStatus = async (orderId, newStatus, reason) => {
 4. **Load Testing**: Simulate peak traffic to reproduce issues
 
 **Solutions:**
-\`\`\`javascript
+```javascript
 // Database query optimization
 const getProductsOptimized = async (req, res) => {
   const { page = 1, limit = 12, category } = req.query;
@@ -839,12 +839,12 @@ const getCachedProducts = async (cacheKey) => {
   
   return products;
 };
-\`\`\`
+```
 
 **Q26: How would you implement a feature to handle inventory management?**
 
 **Implementation Strategy:**
-\`\`\`javascript
+```javascript
 // Enhanced Product schema with inventory
 const productSchema = new mongoose.Schema({
   name: String,
@@ -915,6 +915,6 @@ const createOrder = async (req, res) => {
     session.endSession();
   }
 };
-\`\`\`
+```
 
-These interview questions cover the major aspects of the Starbucks Clone application and demonstrate deep understanding of full-stack development, system design, and real-world problem-solving scenarios.
+These interview questions cover the major aspects of the Coffee Store Website application and demonstrate deep understanding of full-stack development, system design, and real-world problem-solving scenarios.

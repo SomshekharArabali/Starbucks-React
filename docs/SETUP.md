@@ -1,6 +1,6 @@
 # Detailed Setup Guide
 
-This guide provides step-by-step instructions for setting up the Starbucks Clone application on your local machine.
+This guide provides step-by-step instructions for setting up the Coffee Store Website application on your local machine.
 
 ## Table of Contents
 1. [System Requirements](#system-requirements)
@@ -33,21 +33,21 @@ This guide provides step-by-step instructions for setting up the Starbucks Clone
 1. Download Node.js from [nodejs.org](https://nodejs.org/)
 2. Run the installer and follow the setup wizard
 3. Verify installation:
-\`\`\`bash
+```bash
 node --version
 npm --version
-\`\`\`
+```
 
 #### macOS
-\`\`\`bash
+```bash
 # Using Homebrew
 brew install node
 
 # Or download from nodejs.org
-\`\`\`
+```
 
 #### Linux (Ubuntu/Debian)
-\`\`\`bash
+```bash
 # Update package index
 sudo apt update
 
@@ -57,7 +57,7 @@ sudo apt install nodejs npm
 # Verify installation
 node --version
 npm --version
-\`\`\`
+```
 
 ### 2. Install MongoDB
 
@@ -76,29 +76,29 @@ npm --version
 3. Start MongoDB service
 
 **macOS:**
-\`\`\`bash
+```bash
 # Using Homebrew
 brew tap mongodb/brew
 brew install mongodb-community
 brew services start mongodb/brew/mongodb-community
-\`\`\`
+```
 
 **Linux:**
-\`\`\`bash
+```bash
 # Ubuntu/Debian
 wget -qO - https://www.mongodb.org/static/pgp/server-5.0.asc | sudo apt-key add -
 echo "deb [ arch=amd64,arm64 ] https://repo.mongodb.org/apt/ubuntu focal/mongodb-org/5.0 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-5.0.list
 sudo apt-get update
 sudo apt-get install -y mongodb-org
 sudo systemctl start mongod
-\`\`\`
+```
 
 ### 3. Clone and Setup Project
 
-\`\`\`bash
+```bash
 # Clone the repository
 git clone <your-repository-url>
-cd starbucks-fullstack
+cd coffee-store-website
 
 # Install root dependencies
 npm install
@@ -113,58 +113,58 @@ npm install
 
 # Return to root directory
 cd ..
-\`\`\`
+```
 
 ## Database Configuration
 
 ### 1. Create Database
 If using local MongoDB:
-\`\`\`bash
+```bash
 # Connect to MongoDB
 mongo
 
 # Create database
-use starbucks
+use coffeestore
 
 # Create a test collection
 db.test.insertOne({message: "Database created successfully"})
 
 # Exit
 exit
-\`\`\`
+```
 
 ### 2. Create Admin User
-\`\`\`bash
+```bash
 # Navigate to server directory
 cd server
 
 # Run admin creation script
 node scripts/createAdmin.js
-\`\`\`
+```
 
 This creates an admin user with:
-- Email: admin@starbucks.com
-- Password: admin123
+- Email: `admin@coffeestore.com`
+- Password: `admin123`
 
 ### 3. Seed Sample Data (Optional)
-\`\`\`bash
+```bash
 # Run seeding script
 node scripts/seedProducts.js
-\`\`\`
+```
 
 ## Environment Variables
 
-### Server Environment Variables (.env in server directory)
+### Server Environment Variables (`.env` in `server` directory)
 
 Create `server/.env` file:
-\`\`\`env
+```env
 # Server Configuration
 NODE_ENV=development
 PORT=5000
 
 # Database
-MONGODB_URI=mongodb://localhost:27017/starbucks
-# For MongoDB Atlas: mongodb+srv://username:password@cluster.mongodb.net/starbucks
+MONGODB_URI=mongodb://localhost:27017/coffeestore
+# For MongoDB Atlas: mongodb+srv://username:password@cluster.mongodb.net/coffeestore
 
 # JWT Configuration
 JWT_SECRET=your-super-secret-jwt-key-make-it-long-and-random
@@ -180,18 +180,18 @@ STRIPE_WEBHOOK_SECRET=whsec_your_webhook_secret
 # File Upload (Optional)
 UPLOAD_PATH=uploads/
 MAX_FILE_SIZE=5242880
-\`\`\`
+```
 
-### Client Environment Variables (.env in client directory)
+### Client Environment Variables (`.env` in `client` directory)
 
 Create `client/.env` file:
-\`\`\`env
+```env
 # Stripe Configuration
 REACT_APP_STRIPE_PUBLISHABLE_KEY=pk_test_your_stripe_publishable_key
 
 # API Configuration (Optional - uses proxy by default)
 REACT_APP_API_URL=http://localhost:5000/api
-\`\`\`
+```
 
 ### Getting Stripe Keys
 
@@ -210,7 +210,7 @@ REACT_APP_API_URL=http://localhost:5000/api
 ### Development Mode
 
 #### Option 1: Run Both Servers Separately
-\`\`\`bash
+```bash
 # Terminal 1 - Backend
 cd server
 npm run dev
@@ -218,16 +218,16 @@ npm run dev
 # Terminal 2 - Frontend
 cd client
 npm start
-\`\`\`
+```
 
 #### Option 2: Run Both from Root (if configured)
-\`\`\`bash
+```bash
 # From root directory
 npm run dev
-\`\`\`
+```
 
 ### Production Mode
-\`\`\`bash
+```bash
 # Build frontend
 cd client
 npm run build
@@ -235,19 +235,19 @@ npm run build
 # Start backend in production
 cd ../server
 NODE_ENV=production npm start
-\`\`\`
+```
 
 ### Accessing the Application
-- **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:5000
-- **API Health Check**: http://localhost:5000/api/health
+- **Frontend**: `http://localhost:3000`
+- **Backend API**: `http://localhost:5000`
+- **API Health Check**: `http://localhost:5000/api/health`
 
 ## Troubleshooting
 
 ### Common Issues
 
 #### 1. Port Already in Use
-\`\`\`bash
+```bash
 # Find process using port 3000 or 5000
 lsof -ti:3000
 lsof -ti:5000
@@ -258,29 +258,29 @@ kill -9 <PID>
 # Or use different ports
 PORT=3001 npm start  # for frontend
 PORT=5001 npm run dev  # for backend
-\`\`\`
+```
 
 #### 2. MongoDB Connection Issues
-\`\`\`bash
+```bash
 # Check if MongoDB is running
 # For local installation:
 sudo systemctl status mongod  # Linux
 brew services list | grep mongodb  # macOS
 
 # Check connection string format
-# Local: mongodb://localhost:27017/starbucks
-# Atlas: mongodb+srv://username:password@cluster.mongodb.net/starbucks
-\`\`\`
+# Local: mongodb://localhost:27017/coffeestore
+# Atlas: mongodb+srv://username:password@cluster.mongodb.net/coffeestore
+```
 
 #### 3. Module Not Found Errors
-\`\`\`bash
+```bash
 # Clear npm cache
 npm cache clean --force
 
 # Delete node_modules and reinstall
 rm -rf node_modules package-lock.json
 npm install
-\`\`\`
+```
 
 #### 4. CORS Issues
 - Ensure `CLIENT_URL` in server `.env` matches your frontend URL
@@ -309,14 +309,14 @@ npm install
 ### Performance Optimization
 
 #### Development
-\`\`\`bash
+```bash
 # Increase Node.js memory limit
 export NODE_OPTIONS="--max-old-space-size=4096"
 
 # Use faster package manager
 npm install -g yarn
 yarn install  # instead of npm install
-\`\`\`
+```
 
 #### Database
 - Create indexes for frequently queried fields
@@ -326,13 +326,13 @@ yarn install  # instead of npm install
 ### Logging and Debugging
 
 #### Enable Debug Logs
-\`\`\`bash
+```bash
 # Server debugging
 DEBUG=app:* npm run dev
 
 # MongoDB debugging
 DEBUG=mongoose:* npm run dev
-\`\`\`
+```
 
 #### Check Application Logs
 - Server logs appear in terminal

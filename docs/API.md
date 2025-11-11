@@ -1,59 +1,57 @@
 # API Documentation
 
-Complete API reference for the Starbucks Clone backend.
+Complete API reference for the Coffee Store Website backend.
 
 ## Base URL
-\`\`\`
+```
 http://localhost:5000/api
-\`\`\`
+```
 
 ## Authentication
 
 Most endpoints require authentication. Include the JWT token in the Authorization header:
-\`\`\`
+```
 Authorization: Bearer <your-jwt-token>
-\`\`\`
+```
 
 ## Response Format
 
 All API responses follow this format:
-\`\`\`json
+```json
 {
   "success": true,
   "data": {},
   "message": "Success message"
 }
-\`\`\`
+```
 
 Error responses:
-\`\`\`json
+```json
 {
   "success": false,
   "message": "Error message",
   "error": "Detailed error (development only)"
 }
-\`\`\`
+```
 
 ## Endpoints
 
 ### Authentication
 
 #### Register User
-\`\`\`http
-POST /api/auth/register
-\`\`\`
+`POST /api/auth/register`
 
 **Request Body:**
-\`\`\`json
+```json
 {
   "name": "John Doe",
   "email": "john@example.com",
   "password": "password123"
 }
-\`\`\`
+```
 
 **Response:**
-\`\`\`json
+```json
 {
   "success": true,
   "data": {
@@ -66,61 +64,51 @@ POST /api/auth/register
     "token": "jwt_token"
   }
 }
-\`\`\`
+```
 
 #### Login User
-\`\`\`http
-POST /api/auth/login
-\`\`\`
+`POST /api/auth/login`
 
 **Request Body:**
-\`\`\`json
+```json
 {
   "email": "john@example.com",
   "password": "password123"
 }
-\`\`\`
+```
 
 #### Get Current User
-\`\`\`http
-GET /api/auth/me
-\`\`\`
+`GET /api/auth/me`
 *Requires authentication*
 
 #### Update Profile
-\`\`\`http
-PUT /api/auth/profile
-\`\`\`
+`PUT /api/auth/profile`
 *Requires authentication*
 
 **Request Body:**
-\`\`\`json
+```json
 {
   "name": "Updated Name",
   "email": "updated@example.com"
 }
-\`\`\`
+```
 
 #### Change Password
-\`\`\`http
-PUT /api/auth/change-password
-\`\`\`
+`PUT /api/auth/change-password`
 *Requires authentication*
 
 **Request Body:**
-\`\`\`json
+```json
 {
   "currentPassword": "oldpassword",
   "newPassword": "newpassword"
 }
-\`\`\`
+```
 
 ### Products
 
 #### Get All Products
-\`\`\`http
-GET /api/products
-\`\`\`
+`GET /api/products`
 
 **Query Parameters:**
 - `category` - Filter by category
@@ -131,23 +119,19 @@ GET /api/products
 - `limit` - Items per page (default: 10)
 
 **Example:**
-\`\`\`http
+```http
 GET /api/products?category=coffee&search=latte&sort=price&order=asc&page=1&limit=12
-\`\`\`
+```
 
 #### Get Single Product
-\`\`\`http
-GET /api/products/:id
-\`\`\`
+`GET /api/products/:id`
 
 #### Create Product
-\`\`\`http
-POST /api/products
-\`\`\`
+`POST /api/products`
 *Requires admin authentication*
 
 **Request Body:**
-\`\`\`json
+```json
 {
   "name": "Caramel Macchiato",
   "description": "Rich espresso with caramel",
@@ -188,24 +172,18 @@ POST /api/products
   "inStock": true,
   "featured": false
 }
-\`\`\`
+```
 
 #### Update Product
-\`\`\`http
-PUT /api/products/:id
-\`\`\`
+`PUT /api/products/:id`
 *Requires admin authentication*
 
 #### Delete Product
-\`\`\`http
-DELETE /api/products/:id
-\`\`\`
+`DELETE /api/products/:id`
 *Requires admin authentication*
 
 #### Upload Product Image
-\`\`\`http
-POST /api/products/:id/image
-\`\`\`
+`POST /api/products/:id/image`
 *Requires admin authentication*
 
 **Request:** Multipart form data with image file
@@ -213,9 +191,7 @@ POST /api/products/:id/image
 ### Orders
 
 #### Get User Orders
-\`\`\`http
-GET /api/orders
-\`\`\`
+`GET /api/orders/user`
 *Requires authentication*
 
 **Query Parameters:**
@@ -224,19 +200,15 @@ GET /api/orders
 - `limit` - Items per page
 
 #### Get Single Order
-\`\`\`http
-GET /api/orders/:id
-\`\`\`
+`GET /api/orders/:id`
 *Requires authentication*
 
 #### Create Order
-\`\`\`http
-POST /api/orders
-\`\`\`
+`POST /api/orders`
 *Requires authentication*
 
 **Request Body:**
-\`\`\`json
+```json
 {
   "items": [
     {
@@ -265,105 +237,85 @@ POST /api/orders
   },
   "notes": "Extra hot please"
 }
-\`\`\`
+```
 
 #### Update Order Status
-\`\`\`http
-PUT /api/orders/:id/status
-\`\`\`
+`PUT /api/orders/:id/status`
 *Requires admin authentication*
 
 **Request Body:**
-\`\`\`json
+```json
 {
   "status": "preparing"
 }
-\`\`\`
+```
 
-**Valid statuses:** pending, confirmed, preparing, ready, out-for-delivery, delivered, cancelled
+**Valid statuses:** `pending`, `confirmed`, `preparing`, `ready`, `out-for-delivery`, `delivered`, `cancelled`
 
 #### Cancel Order
-\`\`\`http
-PUT /api/orders/:id/cancel
-\`\`\`
+`PUT /api/orders/:id/cancel`
 *Requires authentication*
 
 ### Payments
 
 #### Create Payment Intent
-\`\`\`http
-POST /api/payments/create-payment-intent
-\`\`\`
+`POST /api/payments/create-payment-intent`
 *Requires authentication*
 
 **Request Body:**
-\`\`\`json
+```json
 {
   "amount": 15.99,
   "currency": "usd",
   "orderId": "order_id"
 }
-\`\`\`
+```
 
 #### Confirm Payment
-\`\`\`http
-POST /api/payments/confirm-payment
-\`\`\`
+`POST /api/payments/confirm-payment`
 *Requires authentication*
 
 **Request Body:**
-\`\`\`json
+```json
 {
   "paymentIntentId": "pi_stripe_payment_intent_id",
   "orderData": {
     // Order data object
   }
 }
-\`\`\`
+```
 
 #### Stripe Webhook
-\`\`\`http
-POST /api/payments/webhook
-\`\`\`
+`POST /api/payments/webhook`
 *Webhook endpoint for Stripe events*
 
 #### Get Payment Methods
-\`\`\`http
-GET /api/payments/payment-methods
-\`\`\`
+`GET /api/payments/payment-methods`
 *Requires authentication*
 
 ### Users (Admin Only)
 
 #### Get All Users
-\`\`\`http
-GET /api/users
-\`\`\`
+`GET /api/users`
 *Requires admin authentication*
 
 #### Get Single User
-\`\`\`http
-GET /api/users/:id
-\`\`\`
+`GET /api/users/:id`
 *Requires admin authentication*
 
 #### Update User Role
-\`\`\`http
-PUT /api/users/:id/role
-\`\`\`
+`PUT /api/users/:id/role`
 *Requires admin authentication*
 
 **Request Body:**
-\`\`\`json
+```json
 {
   "role": "admin"
 }
-\`\`\`
+```
 
 #### Delete User
-\`\`\`http
-DELETE /api/users/:id
-\`\`\`
+`DELETE /api/users/:id`
 *Requires admin authentication*
 
 ## Error Codes
@@ -388,7 +340,7 @@ API requests are limited to:
 ## Pagination
 
 Paginated endpoints return:
-\`\`\`json
+```json
 {
   "success": true,
   "data": {
@@ -402,14 +354,14 @@ Paginated endpoints return:
     }
   }
 }
-\`\`\`
+```
 
 ## File Uploads
 
 File upload endpoints accept:
 - **Formats:** JPG, PNG, GIF
 - **Max Size:** 5MB
-- **Content-Type:** multipart/form-data
+- **Content-Type:** `multipart/form-data`
 
 ## Webhooks
 
@@ -426,21 +378,21 @@ Configure webhook endpoint: `https://yourdomain.com/api/payments/webhook`
 Use these test credentials:
 
 **Admin User:**
-- Email: admin@starbucks.com
-- Password: admin123
+- Email: `admin@coffeestore.com`
+- Password: `admin123`
 
 **Stripe Test Cards:**
-- Success: 4242424242424242
-- Decline: 4000000000000002
-- Insufficient funds: 4000000000009995
+- Success: `4242424242424242`
+- Decline: `4000000000000002`
+- Insufficient funds: `4000000000009995`
 
 ## Postman Collection
 
 Import the Postman collection for easy API testing:
-\`\`\`json
+```json
 {
   "info": {
-    "name": "Starbucks Clone API",
+    "name": "Coffee Store Website API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -454,8 +406,8 @@ Import the Postman collection for easy API testing:
     ]
   }
 }
-\`\`\`
+```
 
 Set environment variables:
-- `base_url`: http://localhost:5000/api
+- `base_url`: `http://localhost:5000/api`
 - `jwt_token`: Your JWT token after login

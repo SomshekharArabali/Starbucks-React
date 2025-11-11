@@ -17,6 +17,9 @@ const paymentRoutes = require("./routes/payments")
 // Security middleware
 app.use(helmet())
 
+// Trust proxy for correct IP detection with rate limiting
+app.set('trust proxy', 1); 
+
 // Rate limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
@@ -41,10 +44,7 @@ app.use(express.urlencoded({ extended: true, limit: "10mb" }))
 
 // Connect to MongoDB
 mongoose
-  .connect(process.env.MONGODB_URI || "mongodb://localhost:27017/starbucks", {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  })
+  .connect(process.env.MONGODB_URI || "mongodb://localhost:27017/starbucks") // Removed deprecated options
   .then(() => console.log("Connected to MongoDB"))
   .catch((err) => console.error("MongoDB connection error:", err))
 

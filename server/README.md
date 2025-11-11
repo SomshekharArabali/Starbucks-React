@@ -1,6 +1,6 @@
-# Starbucks Backend API
+# Coffee Store Backend API
 
-A comprehensive Node.js/Express backend API for the Starbucks clone application with authentication, product management, and order processing.
+A comprehensive Node.js/Express backend API for the Coffee Store Website application with authentication, product management, and order processing.
 
 ## Features
 
@@ -42,15 +42,15 @@ A comprehensive Node.js/Express backend API for the Starbucks clone application 
 ## Installation & Setup
 
 1. **Install Dependencies**
-   \`\`\`bash
+   ```bash
    cd server
    npm install
-   \`\`\`
+   ```
 
 2. **Environment Configuration**
-   \`\`\`bash
+   ```bash
    cp .env.example .env
-   \`\`\`
+   ```
    Update the `.env` file with your configuration:
    - MongoDB connection string
    - JWT secret key
@@ -58,35 +58,35 @@ A comprehensive Node.js/Express backend API for the Starbucks clone application 
    - Other environment variables
 
 3. **Database Setup**
-   \`\`\`bash
+   ```bash
    # Seed the database with sample data
    node utils/seedData.js
    
    # Or create just an admin user
    node scripts/createAdmin.js
-   \`\`\`
+   ```
 
 4. **Start the Server**
-   \`\`\`bash
+   ```bash
    # Development mode
    npm run dev
    
    # Production mode
    npm start
-   \`\`\`
+   ```
 
 ## Environment Variables
 
-\`\`\`env
+```env
 NODE_ENV=development
 PORT=5000
-MONGODB_URI=mongodb://localhost:27017/starbucks
+MONGODB_URI=mongodb://localhost:27017/coffeestore
 JWT_SECRET=your-super-secret-jwt-key
 JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:3000
 STRIPE_SECRET_KEY=sk_test_your_stripe_key
 STRIPE_PUBLISHABLE_KEY=pk_test_your_stripe_key
-\`\`\`
+```
 
 ## Database Models
 
@@ -112,9 +112,9 @@ STRIPE_PUBLISHABLE_KEY=pk_test_your_stripe_key
 
 ## Security Features
 
-- **Password Hashing**: bcryptjs with salt rounds
+- **Password Hashing**: `bcryptjs` with salt rounds
 - **JWT Authentication**: Secure token-based authentication
-- **Input Validation**: express-validator for request validation
+- **Input Validation**: `express-validator` for request validation
 - **Rate Limiting**: Protection against brute force attacks
 - **CORS Configuration**: Controlled cross-origin requests
 - **Helmet**: Security headers for Express apps
@@ -129,15 +129,15 @@ The API includes comprehensive error handling:
 
 ## Testing
 
-\`\`\`bash
+```bash
 # Run tests (when implemented)
 npm test
 
 # Check API health
 curl http://localhost:5000/api/health
-\`\`\`
+```
 
 ## Default Users (After Seeding)
 
-- **Admin**: admin@starbucks.com / admin123
-- **User**: test@example.com / test123
+- **Admin**: `admin@coffeestore.com` / `admin123`
+- **User**: `test@example.com` / `test123`

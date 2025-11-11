@@ -58,7 +58,7 @@ const userSchema = new mongoose.Schema(
 )
 
 // Index for better query performance
-userSchema.index({ email: 1 })
+// Removed redundant index for email as 'unique: true' already creates one.
 userSchema.index({ createdAt: -1 })
 
 // Hash password before saving

@@ -1,6 +1,6 @@
 # AWS Deployment Guide
 
-Complete guide to deploy the Starbucks Clone application on AWS using various services.
+Complete guide to deploy the Coffee Store Website application on AWS using various services.
 
 ## Table of Contents
 1. [Architecture Overview](#architecture-overview)
@@ -17,7 +17,7 @@ Complete guide to deploy the Starbucks Clone application on AWS using various se
 
 ## Architecture Overview
 
-\`\`\`
+```
 ┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
 │   CloudFront    │    │   Application    │    │    MongoDB      │
 │     (CDN)       │────│  Load Balancer   │────│    Atlas        │
@@ -29,14 +29,14 @@ Complete guide to deploy the Starbucks Clone application on AWS using various se
                 │   Frontend  │   │   Backend   │
                 │   (React)   │   │  (Node.js)  │
                 └─────────────┘   └─────────────┘
-\`\`\`
+```
 
 ## Prerequisites
 
 ### AWS Account Setup
 1. Create AWS account at [aws.amazon.com](https://aws.amazon.com)
 2. Install AWS CLI:
-\`\`\`bash
+```bash
 # macOS
 brew install awscli
 
@@ -45,13 +45,13 @@ choco install awscli
 
 # Linux
 sudo apt-get install awscli
-\`\`\`
+```
 
 3. Configure AWS CLI:
-\`\`\`bash
+```bash
 aws configure
 # Enter your Access Key ID, Secret Access Key, Region, and Output format
-\`\`\`
+```
 
 ### Required Tools
 - **Docker** (for containerized deployment)
@@ -73,7 +73,7 @@ aws configure
 ### Step 1: Launch EC2 Instance
 
 1. **Create EC2 Instance:**
-\`\`\`bash
+```bash
 # Launch Ubuntu 20.04 LTS instance
 aws ec2 run-instances \
   --image-id ami-0c02fb55956c7d316 \
@@ -81,10 +81,10 @@ aws ec2 run-instances \
   --key-name your-key-pair \
   --security-group-ids sg-your-security-group \
   --subnet-id subnet-your-subnet
-\`\`\`
+```
 
 2. **Security Group Configuration:**
-\`\`\`bash
+```bash
 # Allow HTTP (80), HTTPS (443), SSH (22), and custom ports
 aws ec2 authorize-security-group-ingress \
   --group-id sg-your-security-group \
@@ -103,17 +103,17 @@ aws ec2 authorize-security-group-ingress \
   --protocol tcp \
   --port 22 \
   --cidr your-ip/32
-\`\`\`
+```
 
 ### Step 2: Server Setup
 
 1. **Connect to Instance:**
-\`\`\`bash
+```bash
 ssh -i your-key.pem ubuntu@your-ec2-public-ip
-\`\`\`
+```
 
 2. **Install Dependencies:**
-\`\`\`bash
+```bash
 # Update system
 sudo apt update && sudo apt upgrade -y
 
@@ -129,19 +129,19 @@ sudo apt install nginx -y
 
 # Install Git
 sudo apt install git -y
-\`\`\`
+```
 
 ### Step 3: Deploy Application
 
 1. **Clone Repository:**
-\`\`\`bash
+```bash
 cd /home/ubuntu
 git clone your-repository-url
-cd starbucks-fullstack
-\`\`\`
+cd coffee-store-website
+```
 
 2. **Install Dependencies:**
-\`\`\`bash
+```bash
 # Install server dependencies
 cd server
 npm install --production
@@ -150,52 +150,52 @@ npm install --production
 cd ../client
 npm install
 npm run build
-\`\`\`
+```
 
 3. **Environment Configuration:**
-\`\`\`bash
+```bash
 # Create server environment file
 cd ../server
 sudo nano .env
-\`\`\`
+```
 
 Add production environment variables:
-\`\`\`env
+```env
 NODE_ENV=production
 PORT=5000
-MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/starbucks
+MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/coffeestore
 JWT_SECRET=your-production-jwt-secret
 CLIENT_URL=https://yourdomain.com
 STRIPE_SECRET_KEY=sk_live_your_stripe_secret
 STRIPE_WEBHOOK_SECRET=whsec_your_webhook_secret
-\`\`\`
+```
 
 4. **Start Application with PM2:**
-\`\`\`bash
+```bash
 # Start backend
 cd server
-pm2 start index.js --name "starbucks-api"
+pm2 start index.js --name "coffee-store-api"
 
 # Save PM2 configuration
 pm2 save
 pm2 startup
-\`\`\`
+```
 
 ### Step 4: Configure Nginx
 
 1. **Create Nginx Configuration:**
-\`\`\`bash
-sudo nano /etc/nginx/sites-available/starbucks
-\`\`\`
+```bash
+sudo nano /etc/nginx/sites-available/coffeestore
+```
 
-\`\`\`nginx
+```nginx
 server {
     listen 80;
     server_name yourdomain.com www.yourdomain.com;
 
     # Serve React build files
     location / {
-        root /home/ubuntu/starbucks-fullstack/client/build;
+        root /home/ubuntu/coffee-store-website/client/build;
         index index.html index.htm;
         try_files $uri $uri/ /index.html;
     }
@@ -215,56 +215,56 @@ server {
 
     # Handle static assets
     location /static {
-        root /home/ubuntu/starbucks-fullstack/client/build;
+        root /home/ubuntu/coffee-store-website/client/build;
         expires 1y;
         add_header Cache-Control "public, immutable";
     }
 }
-\`\`\`
+```
 
 2. **Enable Site:**
-\`\`\`bash
-sudo ln -s /etc/nginx/sites-available/starbucks /etc/nginx/sites-enabled/
+```bash
+sudo ln -s /etc/nginx/sites-available/coffeestore /etc/nginx/sites-enabled/
 sudo nginx -t
 sudo systemctl restart nginx
-\`\`\`
+```
 
 ### Step 5: SSL Certificate
 
 1. **Install Certbot:**
-\`\`\`bash
+```bash
 sudo apt install certbot python3-certbot-nginx -y
-\`\`\`
+```
 
 2. **Obtain SSL Certificate:**
-\`\`\`bash
+```bash
 sudo certbot --nginx -d yourdomain.com -d www.yourdomain.com
-\`\`\`
+```
 
 ## Option 2: Elastic Beanstalk
 
 ### Step 1: Prepare Application
 
 1. **Create Deployment Package:**
-\`\`\`bash
+```bash
 # Create server deployment package
 cd server
-zip -r ../starbucks-api.zip . -x "node_modules/*" ".env"
+zip -r ../coffee-store-api.zip . -x "node_modules/*" ".env"
 
 # Create client build
 cd ../client
 npm run build
 cd build
-zip -r ../../starbucks-frontend.zip .
-\`\`\`
+zip -r ../../coffee-store-frontend.zip .
+```
 
-2. **Create .ebextensions Configuration:**
-\`\`\`bash
+2. **Create `.ebextensions` Configuration:**
+```bash
 mkdir .ebextensions
-\`\`\`
+```
 
 Create `.ebextensions/01_environment.config`:
-\`\`\`yaml
+```yaml
 option_settings:
   aws:elasticbeanstalk:application:environment:
     NODE_ENV: production
@@ -272,53 +272,53 @@ option_settings:
   aws:elasticbeanstalk:container:nodejs:
     NodeCommand: "npm start"
     NodeVersion: 16.14.0
-\`\`\`
+```
 
 ### Step 2: Deploy Backend
 
 1. **Create Elastic Beanstalk Application:**
-\`\`\`bash
+```bash
 # Install EB CLI
 pip install awsebcli
 
 # Initialize EB application
 cd server
-eb init starbucks-api --region us-east-1 --platform node.js
+eb init coffee-store-api --region us-east-1 --platform node.js
 
 # Create environment
 eb create production --instance-type t3.medium
-\`\`\`
+```
 
 2. **Configure Environment Variables:**
-\`\`\`bash
+```bash
 eb setenv NODE_ENV=production \
-  MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/starbucks \
+  MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/coffeestore \
   JWT_SECRET=your-production-jwt-secret \
   STRIPE_SECRET_KEY=sk_live_your_stripe_secret
-\`\`\`
+```
 
 ### Step 3: Deploy Frontend
 
 1. **Create S3 Bucket:**
-\`\`\`bash
-aws s3 mb s3://your-starbucks-frontend-bucket --region us-east-1
-\`\`\`
+```bash
+aws s3 mb s3://your-coffee-store-frontend-bucket --region us-east-1
+```
 
 2. **Configure S3 for Static Website:**
-\`\`\`bash
-aws s3 website s3://your-starbucks-frontend-bucket \
+```bash
+aws s3 website s3://your-coffee-store-frontend-bucket \
   --index-document index.html \
   --error-document index.html
-\`\`\`
+```
 
 3. **Upload Build Files:**
-\`\`\`bash
+```bash
 cd client/build
-aws s3 sync . s3://your-starbucks-frontend-bucket --delete
-\`\`\`
+aws s3 sync . s3://your-coffee-store-frontend-bucket --delete
+```
 
 4. **Set Bucket Policy:**
-\`\`\`json
+```json
 {
   "Version": "2012-10-17",
   "Statement": [
@@ -327,18 +327,18 @@ aws s3 sync . s3://your-starbucks-frontend-bucket --delete
       "Effect": "Allow",
       "Principal": "*",
       "Action": "s3:GetObject",
-      "Resource": "arn:aws:s3:::your-starbucks-frontend-bucket/*"
+      "Resource": "arn:aws:s3:::your-coffee-store-frontend-bucket/*"
     }
   ]
 }
-\`\`\`
+```
 
 ## Option 3: ECS with Fargate
 
 ### Step 1: Create Docker Images
 
 1. **Backend Dockerfile:**
-\`\`\`dockerfile
+```dockerfile
 # server/Dockerfile
 FROM node:16-alpine
 
@@ -352,10 +352,10 @@ COPY . .
 EXPOSE 5000
 
 CMD ["npm", "start"]
-\`\`\`
+```
 
 2. **Frontend Dockerfile:**
-\`\`\`dockerfile
+```dockerfile
 # client/Dockerfile
 FROM node:16-alpine as build
 
@@ -372,10 +372,10 @@ COPY nginx.conf /etc/nginx/nginx.conf
 
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
-\`\`\`
+```
 
 3. **Nginx Configuration for Frontend:**
-\`\`\`nginx
+```nginx
 # client/nginx.conf
 events {
     worker_connections 1024;
@@ -401,45 +401,45 @@ http {
         }
     }
 }
-\`\`\`
+```
 
 ### Step 2: Build and Push Images
 
 1. **Create ECR Repositories:**
-\`\`\`bash
-aws ecr create-repository --repository-name starbucks-api
-aws ecr create-repository --repository-name starbucks-frontend
-\`\`\`
+```bash
+aws ecr create-repository --repository-name coffee-store-api
+aws ecr create-repository --repository-name coffee-store-frontend
+```
 
 2. **Build and Push Images:**
-\`\`\`bash
+```bash
 # Get login token
 aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin your-account-id.dkr.ecr.us-east-1.amazonaws.com
 
 # Build and push backend
 cd server
-docker build -t starbucks-api .
-docker tag starbucks-api:latest your-account-id.dkr.ecr.us-east-1.amazonaws.com/starbucks-api:latest
-docker push your-account-id.dkr.ecr.us-east-1.amazonaws.com/starbucks-api:latest
+docker build -t coffee-store-api .
+docker tag coffee-store-api:latest your-account-id.dkr.ecr.us-east-1.amazonaws.com/coffee-store-api:latest
+docker push your-account-id.dkr.ecr.us-east-1.amazonaws.com/coffee-store-api:latest
 
 # Build and push frontend
 cd ../client
-docker build -t starbucks-frontend .
-docker tag starbucks-frontend:latest your-account-id.dkr.ecr.us-east-1.amazonaws.com/starbucks-frontend:latest
-docker push your-account-id.dkr.ecr.us-east-1.amazonaws.com/starbucks-frontend:latest
-\`\`\`
+docker build -t coffee-store-frontend .
+docker tag coffee-store-frontend:latest your-account-id.dkr.ecr.us-east-1.amazonaws.com/coffee-store-frontend:latest
+docker push your-account-id.dkr.ecr.us-east-1.amazonaws.com/coffee-store-frontend:latest
+```
 
 ### Step 3: Create ECS Cluster
 
 1. **Create Cluster:**
-\`\`\`bash
-aws ecs create-cluster --cluster-name starbucks-cluster
-\`\`\`
+```bash
+aws ecs create-cluster --cluster-name coffee-store-cluster
+```
 
 2. **Create Task Definition:**
-\`\`\`json
+```json
 {
-  "family": "starbucks-app",
+  "family": "coffee-store-app",
   "networkMode": "awsvpc",
   "requiresCompatibilities": ["FARGATE"],
   "cpu": "512",
@@ -447,8 +447,8 @@ aws ecs create-cluster --cluster-name starbucks-cluster
   "executionRoleArn": "arn:aws:iam::your-account:role/ecsTaskExecutionRole",
   "containerDefinitions": [
     {
-      "name": "starbucks-api",
-      "image": "your-account-id.dkr.ecr.us-east-1.amazonaws.com/starbucks-api:latest",
+      "name": "coffee-store-api",
+      "image": "your-account-id.dkr.ecr.us-east-1.amazonaws.com/coffee-store-api:latest",
       "portMappings": [
         {
           "containerPort": 5000,
@@ -464,7 +464,7 @@ aws ecs create-cluster --cluster-name starbucks-cluster
       "logConfiguration": {
         "logDriver": "awslogs",
         "options": {
-          "awslogs-group": "/ecs/starbucks-app",
+          "awslogs-group": "/ecs/coffee-store-app",
           "awslogs-region": "us-east-1",
           "awslogs-stream-prefix": "ecs"
         }
@@ -472,18 +472,18 @@ aws ecs create-cluster --cluster-name starbucks-cluster
     }
   ]
 }
-\`\`\`
+```
 
 3. **Create Service:**
-\`\`\`bash
+```bash
 aws ecs create-service \
-  --cluster starbucks-cluster \
-  --service-name starbucks-service \
-  --task-definition starbucks-app:1 \
+  --cluster coffee-store-cluster \
+  --service-name coffee-store-service \
+  --task-definition coffee-store-app:1 \
   --desired-count 2 \
   --launch-type FARGATE \
   --network-configuration "awsvpcConfiguration={subnets=[subnet-12345,subnet-67890],securityGroups=[sg-abcdef],assignPublicIp=ENABLED}"
-\`\`\`
+```
 
 ## Database Setup
 
@@ -505,49 +505,49 @@ aws ecs create-service \
    - Use strong password
 
 4. **Get Connection String:**
-   \`\`\`
-   mongodb+srv://username:password@cluster.mongodb.net/starbucks?retryWrites=true&w=majority
-   \`\`\`
+   ```
+   mongodb+srv://username:password@cluster.mongodb.net/coffeestore?retryWrites=true&w=majority
+   ```
 
 ### Alternative: DocumentDB
 
 1. **Create DocumentDB Cluster:**
-\`\`\`bash
+```bash
 aws docdb create-db-cluster \
-  --db-cluster-identifier starbucks-docdb \
+  --db-cluster-identifier coffee-store-docdb \
   --engine docdb \
   --master-username admin \
   --master-user-password your-password \
   --vpc-security-group-ids sg-your-security-group
-\`\`\`
+```
 
 ## CDN and Static Assets
 
 ### CloudFront Setup
 
 1. **Create CloudFront Distribution:**
-\`\`\`bash
+```bash
 aws cloudfront create-distribution --distribution-config file://distribution-config.json
-\`\`\`
+```
 
 2. **Distribution Configuration:**
-\`\`\`json
+```json
 {
-  "CallerReference": "starbucks-cdn-2023",
-  "Comment": "Starbucks Clone CDN",
+  "CallerReference": "coffee-store-cdn-2023",
+  "Comment": "Coffee Store Website CDN",
   "DefaultRootObject": "index.html",
   "Origins": {
     "Quantity": 2,
     "Items": [
       {
-        "Id": "S3-starbucks-frontend",
-        "DomainName": "your-starbucks-frontend-bucket.s3.amazonaws.com",
+        "Id": "S3-coffee-store-frontend",
+        "DomainName": "your-coffee-store-frontend-bucket.s3.amazonaws.com",
         "S3OriginConfig": {
           "OriginAccessIdentity": ""
         }
       },
       {
-        "Id": "ALB-starbucks-api",
+        "Id": "ALB-coffee-store-api",
         "DomainName": "your-alb-domain.us-east-1.elb.amazonaws.com",
         "CustomOriginConfig": {
           "HTTPPort": 80,
@@ -558,7 +558,7 @@ aws cloudfront create-distribution --distribution-config file://distribution-con
     ]
   },
   "DefaultCacheBehavior": {
-    "TargetOriginId": "S3-starbucks-frontend",
+    "TargetOriginId": "S3-coffee-store-frontend",
     "ViewerProtocolPolicy": "redirect-to-https",
     "MinTTL": 0,
     "ForwardedValues": {
@@ -573,7 +573,7 @@ aws cloudfront create-distribution --distribution-config file://distribution-con
     "Items": [
       {
         "PathPattern": "/api/*",
-        "TargetOriginId": "ALB-starbucks-api",
+        "TargetOriginId": "ALB-coffee-store-api",
         "ViewerProtocolPolicy": "https-only",
         "MinTTL": 0,
         "ForwardedValues": {
@@ -589,32 +589,32 @@ aws cloudfront create-distribution --distribution-config file://distribution-con
   "Enabled": true,
   "PriceClass": "PriceClass_100"
 }
-\`\`\`
+```
 
 ## Domain and SSL
 
 ### Route 53 Setup
 
 1. **Create Hosted Zone:**
-\`\`\`bash
+```bash
 aws route53 create-hosted-zone --name yourdomain.com --caller-reference $(date +%s)
-\`\`\`
+```
 
 2. **Create Records:**
-\`\`\`bash
+```bash
 # A record pointing to CloudFront
 aws route53 change-resource-record-sets --hosted-zone-id Z123456789 --change-batch file://change-batch.json
-\`\`\`
+```
 
 ### SSL Certificate
 
 1. **Request Certificate:**
-\`\`\`bash
+```bash
 aws acm request-certificate \
   --domain-name yourdomain.com \
   --subject-alternative-names www.yourdomain.com \
   --validation-method DNS
-\`\`\`
+```
 
 2. **Validate Certificate:**
    - Add DNS validation records to Route 53
@@ -625,16 +625,16 @@ aws acm request-certificate \
 ### CloudWatch Setup
 
 1. **Create Log Groups:**
-\`\`\`bash
-aws logs create-log-group --log-group-name /aws/ec2/starbucks-api
-aws logs create-log-group --log-group-name /aws/ecs/starbucks-app
-\`\`\`
+```bash
+aws logs create-log-group --log-group-name /aws/ec2/coffee-store-api
+aws logs create-log-group --log-group-name /aws/ecs/coffee-store-app
+```
 
 2. **Create Alarms:**
-\`\`\`bash
+```bash
 # High CPU alarm
 aws cloudwatch put-metric-alarm \
-  --alarm-name "Starbucks-HighCPU" \
+  --alarm-name "CoffeeStore-HighCPU" \
   --alarm-description "Alarm when CPU exceeds 80%" \
   --metric-name CPUUtilization \
   --namespace AWS/EC2 \
@@ -643,27 +643,27 @@ aws cloudwatch put-metric-alarm \
   --threshold 80 \
   --comparison-operator GreaterThanThreshold \
   --evaluation-periods 2
-\`\`\`
+```
 
 ### Application Monitoring
 
 1. **Install CloudWatch Agent:**
-\`\`\`bash
+```bash
 # On EC2 instance
 wget https://s3.amazonaws.com/amazoncloudwatch-agent/amazon_linux/amd64/latest/amazon-cloudwatch-agent.rpm
 sudo rpm -U ./amazon-cloudwatch-agent.rpm
-\`\`\`
+```
 
 2. **Configure Agent:**
-\`\`\`json
+```json
 {
   "logs": {
     "logs_collected": {
       "files": {
         "collect_list": [
           {
-            "file_path": "/home/ubuntu/starbucks-fullstack/server/logs/app.log",
-            "log_group_name": "/aws/ec2/starbucks-api",
+            "file_path": "/home/ubuntu/coffee-store-website/server/logs/app.log",
+            "log_group_name": "/aws/ec2/coffee-store-api",
             "log_stream_name": "{instance_id}"
           }
         ]
@@ -671,7 +671,7 @@ sudo rpm -U ./amazon-cloudwatch-agent.rpm
     }
   },
   "metrics": {
-    "namespace": "Starbucks/Application",
+    "namespace": "CoffeeStore/Application",
     "metrics_collected": {
       "cpu": {
         "measurement": ["cpu_usage_idle", "cpu_usage_iowait"],
@@ -689,7 +689,7 @@ sudo rpm -U ./amazon-cloudwatch-agent.rpm
     }
   }
 }
-\`\`\`
+```
 
 ## Cost Optimization
 
@@ -723,25 +723,25 @@ sudo rpm -U ./amazon-cloudwatch-agent.rpm
 
 ### Auto Scaling Configuration
 
-\`\`\`bash
+```bash
 # Create Auto Scaling Group
 aws autoscaling create-auto-scaling-group \
-  --auto-scaling-group-name starbucks-asg \
-  --launch-template LaunchTemplateName=starbucks-template,Version=1 \
+  --auto-scaling-group-name coffee-store-asg \
+  --launch-template LaunchTemplateName=coffee-store-template,Version=1 \
   --min-size 1 \
   --max-size 5 \
   --desired-capacity 2 \
-  --target-group-arns arn:aws:elasticloadbalancing:us-east-1:123456789:targetgroup/starbucks-tg/1234567890123456 \
+  --target-group-arns arn:aws:elasticloadbalancing:us-east-1:123456789:targetgroup/coffee-store-tg/1234567890123456 \
   --health-check-type ELB \
   --health-check-grace-period 300
-\`\`\`
+```
 
 ## Deployment Automation
 
 ### GitHub Actions Workflow
 
 Create `.github/workflows/deploy.yml`:
-\`\`\`yaml
+```yaml
 name: Deploy to AWS
 
 on:
@@ -765,12 +765,12 @@ jobs:
     - name: Build and deploy backend
       run: |
         cd server
-        zip -r ../starbucks-api.zip . -x "node_modules/*"
-        aws s3 cp ../starbucks-api.zip s3://your-deployment-bucket/
+        zip -r ../coffee-store-api.zip . -x "node_modules/*"
+        aws s3 cp ../coffee-store-api.zip s3://your-deployment-bucket/
         aws elasticbeanstalk create-application-version \
-          --application-name starbucks-api \
+          --application-name coffee-store-api \
           --version-label ${{ github.sha }} \
-          --source-bundle S3Bucket=your-deployment-bucket,S3Key=starbucks-api.zip
+          --source-bundle S3Bucket=your-deployment-bucket,S3Key=coffee-store-api.zip
         aws elasticbeanstalk update-environment \
           --environment-name production \
           --version-label ${{ github.sha }}
@@ -780,11 +780,11 @@ jobs:
         cd client
         npm ci
         npm run build
-        aws s3 sync build/ s3://your-starbucks-frontend-bucket --delete
+        aws s3 sync build/ s3://your-coffee-store-frontend-bucket --delete
         aws cloudfront create-invalidation \
           --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \
           --paths "/*"
-\`\`\`
+```
 
 ## Troubleshooting
 
@@ -796,7 +796,7 @@ jobs:
    - Check application logs
 
 2. **CORS Errors:**
-   - Update CLIENT_URL environment variable
+   - Update `CLIENT_URL` environment variable
    - Check CloudFront cache behaviors
 
 3. **Database Connection Issues:**
@@ -811,18 +811,18 @@ jobs:
 
 ### Monitoring Commands
 
-\`\`\`bash
+```bash
 # Check EC2 instance status
 aws ec2 describe-instances --instance-ids i-1234567890abcdef0
 
 # Check ECS service status
-aws ecs describe-services --cluster starbucks-cluster --services starbucks-service
+aws ecs describe-services --cluster coffee-store-cluster --services coffee-store-service
 
 # Check CloudFront distribution
 aws cloudfront get-distribution --id E1234567890ABC
 
 # View logs
-aws logs tail /aws/ec2/starbucks-api --follow
-\`\`\`
+aws logs tail /aws/ec2/coffee-store-api --follow
+```
 
 This completes the AWS deployment guide. Choose the deployment option that best fits your needs and budget.
